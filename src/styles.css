@@ -7,7 +7,7 @@
   --color-rose-line: #f3c6d6;
   --font-serif: "Cormorant Garamond", Georgia, serif;
   --font-sans: "Montserrat", Arial, sans-serif;
-  --font-script: "Great Vibes", "Palatino Linotype", Georgia, cursive;
+  --font-script: "Dancing Script", "Cormorant Garamond", Georgia, cursive;
   --font-arabic: "Amiri", "Times New Roman", serif;
   --font-urdu: "Noto Nastaliq Urdu", "Amiri", serif;
 }
@@ -229,9 +229,12 @@ body {
 }
 
 .welcome-title {
-  margin-top: 1.45rem;
+  margin-top: 1.15rem;
   color: var(--color-ink);
-  letter-spacing: .2em;
+  font-family: var(--font-serif);
+  font-size: clamp(1.65rem, 5.5vw, 2.55rem);
+  font-weight: 600;
+  line-height: 1.15;
 }
 
 .welcome-name,
@@ -239,28 +242,18 @@ body {
   padding-inline: .15em;
   color: var(--color-rose);
   font-family: var(--font-script);
-  font-weight: 400;
-  line-height: 1.08;
-  overflow-wrap: anywhere;
+  font-weight: 600;
+  line-height: 1.17;
+  text-wrap: balance;
 }
 
 .welcome-name {
-  margin-top: .14em;
-  font-size: clamp(3.4rem, 13vw, 7.85rem);
-}
-
-.welcome-divider {
-  margin-top: .55rem;
-}
-
-.welcome-date {
-  margin-top: .85rem;
-  font-family: var(--font-serif);
-  font-size: clamp(1.18rem, 3.8vw, 1.55rem);
-  font-weight: 600;
+  margin-top: .18em;
+  font-size: clamp(3.6rem, 15vw, 7rem);
 }
 
 .open-button {
+  margin-top: clamp(1.15rem, 4vw, 1.65rem);
   min-height: 3.15rem;
   padding: .7rem 1.65rem;
   border: 1px solid var(--color-rose);
@@ -402,8 +395,11 @@ main:not([inert]) .guest-name {
 
 .invitation-copy {
   color: #51404a;
+  font-size: .9375rem;
   font-weight: 600;
-  letter-spacing: .1em;
+  letter-spacing: .025em;
+  line-height: 1.65;
+  text-wrap: balance;
 }
 
 .honoree {
@@ -414,7 +410,8 @@ main:not([inert]) .guest-name {
   font-family: var(--font-serif);
   font-size: clamp(1.9rem, 5.25vw, 2.75rem);
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.22;
+  text-wrap: balance;
 }
 
 .countdown-card {
@@ -567,21 +564,11 @@ main:not([inert]) .guest-name {
   }
 
   .welcome-name {
-    font-size: clamp(2.9rem, 10vw, 5rem);
+    font-size: clamp(3.6rem, 15vw, 5.25rem);
   }
 
   .open-button {
     margin-top: .9rem;
-  }
-}
-
-@media (max-width: 360px) {
-  .welcome-title {
-    letter-spacing: .11em;
-  }
-
-  .open-button {
-    margin-top: 1.15rem;
   }
 }
 

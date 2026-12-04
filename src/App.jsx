@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAutoScroll } from './useAutoScroll.js'
 
+const CEREMONY_TITLE = 'Takmeel-ul-Quran'
 const EVENT_DATE = 'Saturday, 19th December 2026'
 const EVENT_START = Date.parse('2026-12-19T22:00:00+05:00')
 const DOOR_TRANSITION_MS = 1150
@@ -51,12 +52,10 @@ function OpeningDoors({ opening, onOpen }) {
       </div>
       <div className="welcome-content relative mx-auto flex flex-col items-center px-5 text-center">
         <Ornament className="welcome-ornament" />
-        <p id="welcome-title" className="eyebrow welcome-title">Takmeel-ul-Quran</p>
+        <h2 id="welcome-title" className="welcome-title">{CEREMONY_TITLE}</h2>
         <p className="welcome-name">Aiza Zahid</p>
-        <Divider className="welcome-divider" />
-        <time className="welcome-date" dateTime="2026-12-19">{EVENT_DATE}</time>
-        <button className="open-button mt-6 sm:mt-8" type="button" onClick={onOpen} disabled={opening}>
-          Open invitation
+        <button className="open-button" type="button" onClick={onOpen} disabled={opening}>
+          Open Invitation
         </button>
       </div>
     </div>
@@ -93,7 +92,7 @@ function Countdown() {
   ]
 
   return (
-    <ul className="countdown mx-auto mt-6 grid max-w-md grid-cols-4 gap-2.5 sm:mt-7 sm:gap-4" aria-label="Countdown to the celebration">
+    <ul className="countdown mx-auto mt-6 grid max-w-md grid-cols-4 gap-2.5 sm:mt-7 sm:gap-4" aria-label={`Countdown to the ${CEREMONY_TITLE}`}>
       {units.map(([label, value]) => (
         <li className="countdown-card relative flex min-w-0 flex-col items-center justify-center" key={label}>
           <svg className="arch-frame" viewBox="0 0 112 104" preserveAspectRatio="none" fill="none" aria-hidden="true">
@@ -164,8 +163,8 @@ export function App() {
           <Divider className="mx-auto" />
           {guestName && <p className="guest-name mt-4">Respected {guestName},</p>}
           <p className={`hosts ${guestName ? 'mt-3' : 'mt-5'}`}>Mr. &amp; Mrs. Zahid Tariq</p>
-          <p className="invitation-copy eyebrow mx-auto mt-3 max-w-lg">
-            Cordially invite you to the Takmeel-ul-Quran of their beloved daughter
+          <p className="invitation-copy mx-auto mt-3 max-w-lg">
+            Cordially invite you to the {CEREMONY_TITLE} of their beloved daughter
           </p>
           <h1 className="honoree mt-5 sm:mt-6">Aiza Zahid</h1>
         </section>
