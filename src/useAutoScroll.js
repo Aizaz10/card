@@ -1,33 +1,47 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useState } from 'react'
 
 const INTERACTION_EVENTS = ['touchstart', 'touchmove', 'wheel', 'mousedown', 'keydown']
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 const IDLE_DELAY = 4000
 const START_DELAY = 800
 const SCROLL_INTERVAL = 35
 
-export function useAutoScroll(ready) {
-  const idleTimer = useRef()
-  const scrollTimer = useRef()
+export function useAutoScroll(enabled) {
+  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia(REDUCED_MOTION).matches)
 
   useEffect(() => {
-    if (!ready) return
+    const preference = window.matchMedia(REDUCED_MOTION)
+    function syncPreference() {
+      setReducedMotion(preference.matches)
+    }
 
-    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    if (!preference.addEventListener) {
+      preference.addListener(syncPreference)
+      return () => preference.removeListener(syncPreference)
+    }
+
+    preference.addEventListener('change', syncPreference)
+    return () => preference.removeEventListener('change', syncPreference)
+  }, [])
+
+  useEffect(() => {
+    if (!enabled || reducedMotion) return
+
+    let idleTimer
+    let scrollTimer
 
     function stopScrolling() {
-      window.clearTimeout(idleTimer.current)
-      window.clearInterval(scrollTimer.current)
+      window.clearTimeout(idleTimer)
+      window.clearInterval(scrollTimer)
     }
 
     function scheduleScroll(delay) {
       stopScrolling()
-      if (motionPreference.matches) return
 
-      idleTimer.current = window.setTimeout(() => {
-        scrollTimer.current = window.setInterval(() => {
+      idleTimer = window.setTimeout(() => {
+        scrollTimer = window.setInterval(() => {
           const page = document.scrollingElement
           const bottom = page.scrollHeight - page.clientHeight
-
           if (page.scrollTop >= bottom - 0.5) {
             stopScrolling()
             return
@@ -43,17 +57,17 @@ export function useAutoScroll(ready) {
     }
 
     scheduleScroll(START_DELAY)
-    motionPreference.addEventListener('change', pauseForInteraction)
     INTERACTION_EVENTS.forEach((type) => {
       window.addEventListener(type, pauseForInteraction, { passive: true })
     })
 
     return () => {
       stopScrolling()
-      motionPreference.removeEventListener('change', pauseForInteraction)
       INTERACTION_EVENTS.forEach((type) => {
         window.removeEventListener(type, pauseForInteraction)
       })
     }
-  }, [ready])
+  }, [enabled, reducedMotion])
+
+  return !reducedMotion
 }

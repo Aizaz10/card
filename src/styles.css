@@ -13,6 +13,9 @@
 }
 
 :root {
+  --entrance-ease: cubic-bezier(.22, 1, .36, 1);
+  --entrance-stagger: 120ms;
+  scrollbar-gutter: stable;
   color: var(--color-ink);
   background: #fff;
   font-synthesis: none;
@@ -68,8 +71,13 @@ body {
   background: linear-gradient(to right, transparent, var(--color-rose));
 }
 
+.ornament-divider::before {
+  transform-origin: right center;
+}
+
 .ornament-divider::after {
-  transform: rotate(180deg);
+  background: linear-gradient(to left, transparent, var(--color-rose));
+  transform-origin: left center;
 }
 
 .opening-screen {
@@ -92,7 +100,7 @@ body {
   width: 50%;
   background:
     radial-gradient(ellipse at var(--inner-edge) 52%, #fff 0%, #fff8fa 54%, #f8e2e9 100%);
-  transition: transform 1050ms cubic-bezier(.71, 0, .2, 1) 100ms;
+  transition: transform calc(var(--door-duration) - 120ms) cubic-bezier(.62, 0, .2, 1) 120ms;
 }
 
 .door-left {
@@ -212,7 +220,7 @@ body {
 .welcome-content {
   width: min(100%, 36rem);
   transform: translateY(2%);
-  transition: opacity 230ms ease, transform 320ms ease;
+  transition: opacity 420ms var(--entrance-ease), transform 520ms var(--entrance-ease);
 }
 
 .welcome-content::before {
@@ -288,6 +296,34 @@ body {
 .is-opening .welcome-content {
   transform: translateY(-.4rem);
   opacity: 0;
+}
+
+.auto-scroll-button {
+  position: fixed;
+  right: max(.5rem, env(safe-area-inset-right));
+  bottom: max(.5rem, env(safe-area-inset-bottom));
+  z-index: 2;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid var(--color-rose-line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-rose);
+  cursor: pointer;
+}
+
+.auto-scroll-button:hover {
+  background: var(--color-blush);
+}
+
+.auto-scroll-button svg {
+  width: 1.2rem;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .verse-section:focus {
@@ -366,22 +402,6 @@ body {
   font-style: italic;
   font-weight: 600;
   overflow-wrap: anywhere;
-}
-
-main:not([inert]) .guest-name {
-  animation: guest-entrance 750ms ease both;
-}
-
-@keyframes guest-entrance {
-  from {
-    transform: translateY(.35rem);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
 }
 
 .hosts {
@@ -572,15 +592,105 @@ main:not([inert]) .guest-name {
   }
 }
 
+@keyframes entrance-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes entrance-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .door-rosette,
+  .welcome-content > * {
+    animation: entrance-up var(--welcome-duration, 650ms) var(--entrance-ease)
+      calc(var(--welcome-step, 0) * var(--entrance-stagger)) backwards;
+  }
+
+  .door-rosette-bottom {
+    --welcome-step: 1;
+  }
+
+  .welcome-ornament {
+    --welcome-step: 2;
+  }
+
+  .welcome-title {
+    --welcome-step: 3;
+  }
+
+  .welcome-name {
+    --welcome-step: 4;
+    --welcome-duration: 900ms;
+  }
+
+  .open-button {
+    --welcome-step: 5;
+  }
+
+  [data-verse-entrance] :is(.verse-frame, .scroll-indicator) {
+    animation: entrance-fade 900ms var(--entrance-ease)
+      calc(var(--door-duration) - 350ms) backwards;
+  }
+
+  .open-button:focus-visible,
+  [data-verse-entrance] .scroll-indicator:focus-visible {
+    animation: none;
+  }
+
+  [data-reveal] {
+    --reveal-duration: 720ms;
+    --reveal-offset: 16px;
+    --reveal-timing: var(--reveal-duration) var(--entrance-ease)
+      calc(var(--reveal-step, 0) * var(--entrance-stagger));
+  }
+
+  [data-reveal="honoree"] {
+    --reveal-duration: 960ms;
+    --reveal-offset: 20px;
+  }
+
+  [data-reveal="fade"] {
+    --reveal-duration: 960ms;
+  }
+
+  .footer[data-reveal="fade"] {
+    --reveal-duration: 600ms;
+  }
+
+  [data-reveal-state="pending"] {
+    opacity: 0;
+  }
+
+  [data-reveal-state="pending"]:is([data-reveal="up"], [data-reveal="honoree"]) {
+    transform: translateY(var(--reveal-offset));
+  }
+
+  [data-reveal-state="visible"] {
+    transition: opacity var(--reveal-timing), transform var(--reveal-timing);
+  }
+
+  .ornament-divider[data-reveal-state="pending"]::before,
+  .ornament-divider[data-reveal-state="pending"]::after {
+    transform: scaleX(0);
+  }
+
+  .ornament-divider[data-reveal-state="visible"]::before,
+  .ornament-divider[data-reveal-state="visible"]::after {
+    transition: transform var(--reveal-timing);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .door,
   .welcome-content,
   .open-button,
   .maps-link {
     transition: none;
-  }
-
-  main:not([inert]) .guest-name {
-    animation: none;
   }
 }
